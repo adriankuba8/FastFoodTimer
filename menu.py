@@ -1,4 +1,4 @@
-class v_ingredient:  # v for variable- ingredients with cooktime.
+class VIngredient:  # v for variable- ingredients with cooktime.
     def __init__(self, name, weight, cooktime):
         if weight <= 0:
             raise ValueError("Weight must be a positive number.")
@@ -13,7 +13,7 @@ class v_ingredient:  # v for variable- ingredients with cooktime.
         return f"{self.name}: {self.weight}g, {self.cooktime}min"
 
 
-class iv_ingredient:  # iv for inveriable- ingredients without cooktime.
+class IVIngredient:  # iv for inveriable- ingredients without cooktime.
     def __init__(self, name, canvaswait):
         if canvaswait < 0:  # canvaswait = assembly time. Consider deleting.
             raise ValueError("Canvas wait time cannot be negative.")
@@ -30,18 +30,18 @@ class dish:
         self.name = name
         self.ingredients = []
 
-    def add_ingredient(self, v_ingredient, iv_ingredient):
-        self.ingredients.append(v_ingredient)
-        self.ingredients.append(iv_ingredient)
+    def add_ingredient(self, VIngredient, IVIngredient):
+        self.ingredients.append(VIngredient)
+        self.ingredients.append(IVIngredient)
 
     def ingredient_weights(self):
-        return [(ing.name, ing.weight) for ing in self.ingredients if isinstance(ing, v_ingredient)]
+        return [(ing.name, ing.weight) for ing in self.ingredients if isinstance(ing, VIngredient)]
 
     def iv_ingredientslist(self):
-        return [(ing.name, ing.canvaswait) for ing in self.ingredients if isinstance(ing, iv_ingredient)]
+        return [(ing.name, ing.canvaswait) for ing in self.ingredients if isinstance(ing, IVIngredient)]
 
     def cooktimes(self):
-        return [(ing.name, ing.cooktime) for ing in self.ingredients if isinstance(ing, v_ingredient)]
+        return [(ing.name, ing.cooktime) for ing in self.ingredients if isinstance(ing, VIngredient)]
 
     def max_cooktime(self):
-        return max(ing.cooktime for ing in self.ingredients if isinstance(ing, v_ingredient))
+        return max(ing.cooktime for ing in self.ingredients if isinstance(ing, VIngredient))
