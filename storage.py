@@ -77,7 +77,7 @@ class Storage:
         cooktime: int,
         stock_weight: int = 0,
     ) -> int:
-        if name is not str or name is None:  # double check if this is correct
+        if not isinstance(name, str) or name.strip() == "":
             raise ValueError(
                 "name must be a string and contain at least one letter")
         if unit_weight <= 0:
@@ -124,7 +124,7 @@ class Storage:
         If stock_weight is None, existing stock_weight is preserved.
         Returns ingredient id.
         """
-        if name is not str or name is None:
+        if not isinstance(name, str) or name.strip() == "":  # double-check if name works
             raise ValueError(
                 "name must be a string and have at least one letter")
         if unit_weight <= 0:
