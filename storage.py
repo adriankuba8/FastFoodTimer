@@ -1,4 +1,3 @@
-# storage.py
 import sqlite3
 from typing import Optional, List, Tuple, Dict, Any, Union
 
@@ -9,19 +8,6 @@ Ingredient = Union[VIngredient, IVIngredient]
 
 
 class Storage:
-    """
-    SQLite-backed storage for:
-      - ingredients (both V + IV in one table, distinguished by 'type')
-      - dishes
-      - dish_ingredients (many-to-many join)
-
-    Notes:
-      - For V ingredients, you typically care about:
-          unit_weight (grams per portion/item) and cooktime (minutes), plus stock_weight (grams currently available).
-      - For IV ingredients, you typically care about:
-          canvaswait (seconds). (They’re assumed always on hand, so stock tracking is optional.)
-    """
-
     def __init__(self, db_path: str = "menu.db"):
         self.db_path = db_path
 
@@ -66,10 +52,6 @@ class Storage:
                 """
             )
 
-    # --------------------------
-    # Ingredient CRUD
-    # --------------------------
-
     def add_vingredient(
         self,
         name: str,
@@ -95,7 +77,6 @@ class Storage:
                 """,
                 (name, int(unit_weight), int(cooktime), int(stock_weight)),
             )
-            # why just lastrowid? why not the full row?
             return int(cur.lastrowid)
 
     def add_ivingredient(self, name: str, canvaswait: int) -> int:
@@ -119,11 +100,6 @@ class Storage:
         cooktime: int,
         stock_weight: Optional[int] = None,
     ) -> int:
-        """
-        Create or update a V ingredient by name.
-        If stock_weight is None, existing stock_weight is preserved.
-        Returns ingredient id.
-        """
         if not isinstance(name, str) or name.strip() == "":  # double-check if name works
             raise ValueError(
                 "name must be a string and have at least one letter")
@@ -162,9 +138,6 @@ class Storage:
             return int(row["id"])
 
     def upsert_ivingredient(self, name: str, canvaswait: int) -> int:
-        """
-        Create or update an IV ingredient by name. Returns ingredient id.
-        """
         if canvaswait < 0:
             raise ValueError("canvaswait must be >= 0.")
 
@@ -201,9 +174,6 @@ class Storage:
             ).fetchall()
 
     def set_stock_weight(self, name: str, stock_weight: int) -> None:
-        """
-        Set current stock (grams) for a V ingredient.
-        """
         if stock_weight < 0:
             raise ValueError("stock_weight must be >= 0.")
 
@@ -228,10 +198,6 @@ class Storage:
         with self.connect() as conn:
             conn.execute("DELETE FROM ingredients WHERE name = ?", (name,))
 
-    # --------------------------
-    # Dish CRUD
-    # --------------------------
-
     def add_dish(self, name: str) -> int:
         with self.connect() as conn:
             cur = conn.execute("INSERT INTO dishes (name) VALUES (?)", (name,))
@@ -253,22 +219,12 @@ class Storage:
         with self.connect() as conn:
             conn.execute("DELETE FROM dishes WHERE name = ?", (name,))
 
-    # --------------------------
-    # Dish ↔ Ingredients mapping
-    # --------------------------
-
     def add_ingredient_to_dish(
         self,
         dish_name: str,
         ingredient_name: str,
         quantity: int = 1,
     ) -> None:
-        """
-        Link an ingredient to a dish with a quantity (default 1).
-        You can interpret quantity however you like:
-          - "1" chicken fillet
-          - "15" grams of lettuce (if you choose to treat unit_weight differently)
-        """
         if ingredient_name is not str or None:
             raise ValueError(
                 "ingredient_name must be a string and must have at least one letter")
@@ -322,9 +278,6 @@ class Storage:
             )
 
     def get_dish_ingredients(self, dish_name: str) -> List[sqlite3.Row]:
-        """
-        Returns a list of joined rows with ingredient fields + quantity.
-        """
         with self.connect() as conn:
             row = conn.execute(
                 "SELECT id FROM dishes WHERE name=?",
@@ -344,15 +297,7 @@ class Storage:
                 (int(row["id"]),),
             ).fetchall()
 
-    # --------------------------
-    # Convenience: rebuild your "dish" object from DB
-    # --------------------------
-
     def load_dish_object(self, dish_name: str) -> dish:
-        """
-        Creates a menu.dish instance and fills it with VIngredient / IVIngredient objects.
-        (Useful if you want the rest of your program to stay “object-oriented”.)
-        """
         d = dish(dish_name)
         rows = self.get_dish_ingredients(dish_name)
 

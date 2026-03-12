@@ -22,5 +22,5 @@ def main_menu():
 
 # main code
 
-
-main_menu()
+if __name__ == "__main__":
+    main_menu()
